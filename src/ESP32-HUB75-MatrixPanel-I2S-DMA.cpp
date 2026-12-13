@@ -148,7 +148,9 @@ bool MatrixPanel_I2S_DMA::setupDMA(const HUB75_I2S_CFG &_cfg)
 
   while (1)
   {
-    int psPerClock = 1000000000000UL / m_cfg.i2sspeed;
+    // Time HZ_10M as 8 MHz, as 3.0.14 did when HZ_10M was 8000000, so the
+    // lsbMsbTransitionBit (and DMA descriptor count) stays the same as 3.0.14.
+    int psPerClock = 1000000000000UL / (m_cfg.i2sspeed == HUB75_I2S_CFG::HZ_10M ? (int)HUB75_I2S_CFG::HZ_8M : (int)m_cfg.i2sspeed);
     int nsPerLatch = ((PIXELS_PER_ROW + CLKS_DURING_LATCH) * psPerClock) / 1000; // time per row
 
     // add time to shift out LSBs + LSB-MSB transition bit - this ignores fractions...

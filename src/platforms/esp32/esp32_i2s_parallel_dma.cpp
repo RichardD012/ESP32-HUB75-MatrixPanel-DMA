@@ -50,6 +50,17 @@ Modified heavily for the ESP32 HUB75 DMA library by:
 // Get CPU freq function.
 #include <soc/rtc.h>
 
+/**
+ * @brief clkm_div_num for a 20 MHz, 10 MHz or 8 MHz output
+ * (ESP32: 80 MHz / div / 2, ESP32-S2: 160 MHz / div / 4)
+ */
+static unsigned int i2s_clkm_div_num_for_freq(unsigned int freq)
+{
+    if (freq <= 8000000)  return 5;
+    if (freq <= 10000000) return 4;
+    return 2;
+}
+
 /*
 
 	volatile bool previousBufferFree = true;
@@ -237,7 +248,7 @@ Modified heavily for the ESP32 HUB75 DMA library by:
       dev->clkm_conf.clkm_div_b   = 0;      // Clock numerator
 
       // Output Frequency = (160Mhz / clkm_div_num) / (tx_bck_div_num*2)
-		  unsigned int _div_num = (freq > 8000000) ? 2:4; // 20 mhz or 10mhz 
+		  unsigned int _div_num = i2s_clkm_div_num_for_freq(freq); // 20, 10 or 8 MHz 
 
       /*
         Page 675 of ESP-S2 TRM.
@@ -297,7 +308,7 @@ Modified heavily for the ESP32 HUB75 DMA library by:
 		dev->clkm_conf.clkm_div_a = 1;      // Clock denominator 
 		dev->clkm_conf.clkm_div_b = 0;      // Clock numerator
 
-    unsigned int _div_num = (freq > 8000000) ? 2:4; // 20 mhz or 10mhz
+    unsigned int _div_num = i2s_clkm_div_num_for_freq(freq); // 20, 10 or 8 MHz
 		ESP_LOGD("ESP32", "i2s pll_d2_clock clkm_div_num is: %u", _div_num);    		
 
     // Frequency will be (80Mhz / clkm_div_num / tx_bck_div_num (2))
